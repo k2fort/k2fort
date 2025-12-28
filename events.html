@@ -1,0 +1,158 @@
+<!-- events.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Speranza HUB - Live Event Timers</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="dark-mode">
+  <header>
+    <div class="container header-content">
+      <div class="logo-wrapper">
+        <img src="logo.png" alt="Logo" class="logo">
+        <h1>SPERANZA HUB</h1>
+      </div>
+      <nav class="nav-buttons">
+        <a href="index.html" class="nav-btn">Home</a>
+        <a href="events.html" class="nav-btn active">Event Timers</a>
+        <a href="community.html" class="nav-btn">Community</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="event-intro">
+      <h2 style="color: var(--primary);">📡 Live Event Timers</h2>
+      <p>Real-time map conditions in the Rust Belt. All times automatically converted to your local timezone.</p>
+    </section>
+
+    <div id="status-bar" style="font-family: monospace; font-size: 0.8rem; color: #888; margin-bottom: 1.5rem; background: rgba(0,0,0,0.3); padding: 5px 10px; border-left: 2px solid var(--primary);">
+      STATUS: SYNCING WITH SPERANZA SATELLITE...
+    </div>
+
+    <h3 style="margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 2px;">Active Signatures</h3>
+    <div id="active-events" class="event-grid">
+      </div>
+
+    <h3 style="margin-top: 3rem; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 2px; color: #666;">Upcoming Windows</h3>
+    <div id="upcoming-events" class="event-grid" style="opacity: 0.7;">
+      </div>
+  </main>
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-socials">
+          <a href="https://discord.gg/arcraiders" target="_blank"><i class="fab fa-discord"></i></a>
+          <a href="https://twitter.com/arcraidersgame" target="_blank"><i class="fab fa-twitter"></i></a>
+          <a href="https://www.reddit.com/r/ArcRaiders/" target="_blank"><i class="fab fa-reddit"></i></a>
+        </div>
+        <p>© 2025 Speranza HUB - Arc Raiders News & Updates | Community-driven site for Arc Raiders players | Not affiliated with Embark | <a href="sitemap.xml">Sitemap</a> | <a href="rss.xml">RSS Feed</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+
+  <script>
+    async function updateEvents() {
+      const activeContainer = document.getElementById('active-events');
+      const upcomingContainer = document.getElementById('upcoming-events');
+      const status = document.getElementById('status-bar');
+
+      try {
+        const res = await fetch('events.json');
+        const { data: events } = await res.json();
+
+        let activeHtml = '';
+        let upcomingHtml = '';
+
+        const now = new Date();
+        const timezoneOffset = now.getTimezoneOffset() * 60000; // in ms
+
+        events.forEach(event => {
+          event.times.forEach(time => {
+            const [startHour, startMin] = time.start.split(':').map(Number);
+            const [endHour, endMin] = time.end.split(':').map(Number);
+
+            const start = new Date(now);
+            start.setHours(startHour, startMin, 0, 0);
+            start.setTime(start.getTime() - timezoneOffset);
+
+            const end = new Date(now);
+            end.setHours(endHour, endMin, 0, 0);
+            end.setTime(end.getTime() - timezoneOffset);
+
+            if (start > end) end.setDate(end.getDate() + 1);
+
+            const timeString = `${time.start} - ${time.end} (local)`;
+
+            const isActive = now >= start && now < end;
+            const isSoon = now < start && (start - now) < 3600000; // within 1 hour
+
+            if (isActive) {
+              const remainingMins = Math.floor((end - now) / 60000);
+              activeHtml += `
+                <div class="event-card active-pulse" style="background: #1a1f3a; padding: 1rem; border-left: 4px solid #ff4b2b;">
+                  <h4 style="margin:0; font-size: 1rem;">${event.name}</h4>
+                  <p style="margin: 2px 0; font-size: 0.8rem; color: #aaa;">${event.map}</p>
+                  <div style="margin-top: 10px; font-size: 0.85rem; color: #ff4b2b;">
+                    Ends in: ${remainingMins}m
+                  </div>
+                </div>`;
+            } else if (isSoon) {
+              const diffMs = start - now;
+              const minsUntil = Math.floor(diffMs / 60000);
+              const hoursUntil = Math.floor(minsUntil / 60);
+
+              upcomingHtml += `
+                <div class="event-card" style="background: #1a1f3a; padding: 1rem; border-left: 4px solid #444;">
+                  <h4 style="margin:0; font-size: 1rem;">${event.name}</h4>
+                  <p style="margin: 2px 0; font-size: 0.8rem; color: #aaa;">${event.map}</p>
+                  <div style="margin-top: 10px; font-size: 0.85rem; color: var(--primary);">
+                    Starts in: ${hoursUntil > 0 ? hoursUntil + 'h ' : ''}${minsUntil % 60}m
+                  </div>
+                </div>`;
+            }
+          });
+        });
+
+        activeContainer.innerHTML = activeHtml || `
+          <div style="grid-column: 1/-1; text-align: center; padding: 3rem; border: 1px dashed #333; color: #666;">
+            <p>Scan complete: No active signatures detected.</p>
+            <p style="font-size: 0.8rem;">Rust Belt is currently clear.</p>
+          </div>`;
+        
+        upcomingContainer.innerHTML = upcomingHtml;
+        status.innerText = `LAST UPLINK: ${now.toLocaleTimeString()} | SYSTEM: NOMINAL`;
+
+      } catch (e) {
+        console.error(e);
+        status.innerText = "ERROR: SATELLITE OFFLINE";
+      }
+    }
+
+    // Refresh every minute
+    setInterval(updateEvents, 60000);
+    updateEvents();
+  </script>
+
+  <style>
+    .event-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .active-pulse {
+      animation: pulse-border 2s infinite;
+    }
+    @keyframes pulse-border {
+      0% { box-shadow: 0 0 0 0 rgba(255, 75, 43, 0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(255, 75, 43, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 75, 43, 0); }
+    }
+  </style>
+</body>
+</html>

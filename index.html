@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes"/>
+  <meta name="theme-color" content="#0a0e27">
+  <title>Speranza HUB - Arc Raiders News & Updates</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="https://arcraiders.com/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="dark-mode">
+  <header>
+    <div class="container header-content">
+      <div class="logo-wrapper">
+        <img src="logo.png" alt="Arc Raiders Hub Logo" class="logo">
+        <h1>SPERANZA HUB</h1>
+      </div>
+      <nav class="nav-buttons">
+        <a href="index.html" class="nav-btn active">Home</a>
+        <a href="items.html" class="nav-btn active">Items</a>
+        <a href="events.html" class="nav-btn">Event Timers</a>
+        <a href="community.html" class="nav-btn">Community</a>
+      </nav>
+      
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="about">
+      <h2>Welcome</h2>
+      <p><center>Speranza HUB is a fan-run community hub dedicated to keeping players up-to-date with everything happening in the world of ARC Raiders.<br>
+        Built by enthusiasts for enthusiasts, this site aggregates the latest official patch notes, hotfixes, and news directly from arcraiders.com,<br>
+        while also featuring live event timers, a full patch history, and a growing community section where players can share profiles and connect.<br>
+        Everything here is designed to be clean, fast, and mobile-friendly, with automatic daily updates to ensure you never miss an important change or announcement.<br>
+        Whether you're checking the newest balance tweaks, preparing for the next Cold Snap, or just browsing dev insights, this is your one-stop resource for staying ahead in the raid.
+        Stay warm, stay alive — and welcome to the community!</center><br></p>
+    </section>
+    
+    <section class="search-section">
+      <input type="text" id="news-search" placeholder="Search patches or news..." style="width:100%; padding:0.8rem; margin:1rem 0; font-size:1rem;">
+      <div id="latest-updates"></div>
+    </section>
+
+    <section id="patches" class="patch-history">
+      <h2>Full Patch History</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Version</th>
+            <th>Date</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody id="patch-table-body">
+          </tbody>
+      </table>
+    </section>
+
+    <section class="latest-news" style="margin-top: 2rem;">
+      <h2>Latest News</h2>
+      <div id="news-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+          </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-socials">
+          <a href="https://discord.gg/arcraiders" target="_blank"><i class="fab fa-discord"></i></a>
+          <a href="https://twitter.com/arcraidersgame" target="_blank"><i class="fab fa-twitter"></i></a>
+          <a href="https://www.reddit.com/r/ArcRaiders/" target="_blank"><i class="fab fa-reddit"></i></a>
+        </div>
+        <p>© 2025 Speranza HUB - Arc Raiders News & Updates | Community-driven site for Arc Raiders players | Not affiliated with Embark | <a href="sitemap.xml">Sitemap</a> | <a href="rss.xml">RSS Feed</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Load JSON Data
+    async function loadData() {
+      const [patchRes, newsRes] = await Promise.all([
+        fetch('patches.json'),
+        fetch('news.json')
+      ]);
+      const patches = await patchRes.json();
+      const news = await newsRes.json();
+
+      const patchBody = document.getElementById('patch-table-body');
+      const newsGrid = document.getElementById('news-grid');
+
+      patches.forEach(p => {
+        patchBody.innerHTML += `<tr>
+          <td><strong>${p.title}</strong></td>
+          <td>${p.date}</td>
+          <td><a href="patches.html?link=${encodeURIComponent(p.link)}" class="nav-btn">View Notes</a></td>
+        </tr>`;
+      });
+
+      news.forEach(n => {
+        newsGrid.innerHTML += `
+          <div class="news-card" style="background:var(--bg-secondary, #16213e); padding:1.5rem; border-left:4px solid #00d4ff;">
+            <h3>${n.title}</h3>
+            <p><small>${n.date}</small></p>
+            <p>${n.summary}</p>
+            <a href="news.html?link=${encodeURIComponent(n.link)}" style="color:#00d4ff;">Read More →</a>
+          </div>`;
+      });
+
+      // Search Filter Logic
+      document.getElementById('news-search').addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        document.querySelectorAll('tr, .news-card').forEach(el => {
+          el.style.display = el.innerText.toLowerCase().includes(term) ? '' : 'none';
+        });
+      });
+    }
+    loadData();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

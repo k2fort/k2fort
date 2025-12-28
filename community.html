@@ -1,0 +1,121 @@
+<!-- community.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes"/>
+  <meta name="theme-color" content="#0a0e27">
+  <title>Speranza HUB - Arc Raiders News & Updates</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="https://arcraiders.com/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="dark-mode">
+  <header>
+    <div class="container header-content">
+      <div class="logo-wrapper">
+        <img src="logo.png" alt="Arc Raiders Hub Logo" class="logo">
+        <h1>SPERANZA HUB</h1>
+      </div>
+      <nav class="nav-buttons">
+        <a href="index.html" class="nav-btn">Home</a>
+        <a href="events.html" class="nav-btn">Event Timers</a>
+        <a href="community.html" class="nav-btn active">Community</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="community-intro" style="margin-top: 2rem;">
+      <h2><i class="fas fa-users"></i> Player Profiles</h2>
+      <p>Connect with other Raiders in the Rust Belt. Add your profile below to find a squad!</p>
+    </section>
+
+    <section class="profile-form" style="background: var(--bg-secondary, #16213e); padding: 2rem; border-radius: 8px; margin-bottom: 3rem;">
+      <h3>Add Your Profile</h3>
+      <form id="profile-form">
+        <div style="margin-bottom: 1rem;">
+          <label for="ign">In-Game Name (IGN):</label>
+          <input type="text" id="ign" name="ign" required placeholder="Your Raider Name" style="width:100%; padding:0.8rem; margin-top:0.5rem;">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+          <label for="discord">Discord Tag:</label>
+          <input type="text" id="discord" name="discord" required placeholder="Username" style="width:100%; padding:0.8rem; margin-top:0.5rem;">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+          <label for="bio">Bio / Playstyle:</label>
+          <textarea id="bio" name="bio" rows="4" placeholder="Tell us about yourself..." style="width:100%; padding:0.8rem; margin-top:0.5rem;"></textarea>
+        </div>
+
+        <button type="submit" class="nav-btn" style="width:100%;">Submit Profile</button>
+      </form>
+    </section>
+
+    <section id="profiles-container" class="profiles-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+      <!-- Profiles will load here -->
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-socials">
+          <a href="https://discord.gg/arcraiders" target="_blank"><i class="fab fa-discord"></i></a>
+          <a href="https://twitter.com/arcraidersgame" target="_blank"><i class="fab fa-twitter"></i></a>
+          <a href="https://www.reddit.com/r/ArcRaiders/" target="_blank"><i class="fab fa-reddit"></i></a>
+        </div>
+        <p>© 2025 Speranza HUB - Arc Raiders News & Updates | Community-driven site for Arc Raiders players | Not affiliated with Embark | <a href="sitemap.xml">Sitemap</a> | <a href="rss.xml">RSS Feed</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+
+  <script>
+    // 1. Handle Form Submission (Redirect to GitHub Issue)
+    document.getElementById('profile-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const ign = document.getElementById('ign').value;
+      const discord = document.getElementById('discord').value;
+      const bio = document.getElementById('bio').value;
+
+      // Construct GitHub Issue URL
+      // Change 'YOUR_USERNAME/YOUR_REPO' to your actual GitHub info
+      const repoPath = "k2fort/k2fort.github.io"; 
+      const title = encodeURIComponent(`Profile: ${ign}`);
+      const body = encodeURIComponent(`### IGN\n${ign}\n\n### Discord\n${discord}\n\n### Bio\n${bio}`);
+      
+      const githubUrl = `https://github.com/${repoPath}/issues/new?title=${title}&body=${body}&labels=profile-submission`;
+      
+      window.open(githubUrl, '_blank');
+    });
+
+    // 2. Load Existing Profiles from JSON
+    async function loadProfiles() {
+      const container = document.getElementById('profiles-container');
+      try {
+        const response = await fetch('profiles.json');
+        if (!response.ok) throw new Error();
+        const profiles = await response.json();
+        
+        container.innerHTML = '';
+        profiles.forEach(p => {
+          container.innerHTML += `
+            <div class="profile-card" style="background: #16213e; padding: 1.5rem; border-top: 4px solid #00d4ff; border-radius: 4px;">
+              <h4 style="margin: 0; color: #00d4ff;">${p.ign}</h4>
+              <p style="font-size: 0.8rem; color: #aaa; margin: 0.5rem 0;"><i class="fab fa-discord"></i> ${p.discord}</p>
+              <p style="font-size: 0.9rem; margin-top: 1rem;">${p.bio}</p>
+            </div>`;
+        });
+      } catch (err) {
+        container.innerHTML = '<p>No profiles found yet. Be the first to join!</p>';
+      }
+    }
+
+    loadProfiles();
+  </script>
+</body>
+</html>
